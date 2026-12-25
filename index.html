@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZEC X-Ray — what can a stranger see?</title>
+<meta name="description" content="Pick a real Zcash transaction and see, byte by byte, what a stranger can read and what stays sealed.">
+<meta property="og:title" content="ZEC X-Ray">
+<meta property="og:description" content="Real Zcash transactions, byte by byte: what shows and what stays sealed.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css?v=2">
+<script type="module" src="src/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#bench">Skip to the X-ray</a>
+<header class="top">
+  <span class="logo">ZEC<b>X-RAY</b></span>
+  <nav><a href="#bench">X-ray</a><a href="#proof">Check it</a><a href="#live">Live</a><a href="#limits">Limits</a></nav>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="h1">
+    <h1 id="h1">Same coin. <span>Two very different X‑rays.</span></h1>
+    <p class="lede">Both are real Zcash payments. Every little square is one byte of the transaction. <strong class="lit">Bright squares tell a stranger something.</strong> <strong class="fog">Dim static is encrypted, or random-looking math that tells them nothing about you.</strong></p>
+    <div class="duel" id="duel">
+      <button class="plate" type="button" data-load="open">
+        <span class="plate-name">Transparent payment</span>
+        <span class="film-wrap"><canvas data-duel="open" aria-hidden="true"></canvas></span>
+        <span class="big" data-share="open">–</span>
+        <span class="plate-say">Where from, where to, how much. All lit up.</span>
+      </button>
+      <button class="plate" type="button" data-load="shielded">
+        <span class="plate-name">Shielded payment</span>
+        <span class="film-wrap"><canvas data-duel="shielded" aria-hidden="true"></canvas></span>
+        <span class="big" data-share="shielded">–</span>
+        <span class="plate-say">Who? How much? Good luck. Only the fee and the plumbing show.</span>
+      </button>
+    </div>
+    <p class="stamp" id="stamp">Loading…</p>
+  </section>
+
+  <section class="bench" id="bench" aria-labelledby="bench-h">
+    <h2 id="bench-h">Put one on the light box</h2>
+    <div class="specimens" role="group" aria-label="Example transactions">
+      <button type="button" data-load="shielded">Fully shielded</button>
+      <button type="button" data-load="in">Going in</button>
+      <button type="button" data-load="out">Coming out</button>
+      <button type="button" data-load="open">Out in the open</button>
+    </div>
+    <form id="lookup" class="lookup">
+      <label for="txid">Or paste any recent transaction ID</label>
+      <div><input id="txid" name="txid" spellcheck="false" autocomplete="off" placeholder="64-character ID"><button>X-ray it</button></div>
+    </form>
+    <p id="status" class="status" role="status"></p>
+
+    <div id="result" hidden>
+      <div class="verdict">
+        <p class="kind" id="kind"></p>
+        <p id="kind-line"></p>
+        <p class="meta" id="meta"></p>
+      </div>
+
+      <div class="flow" id="flow"></div>
+
+      <h3>What a nosy stranger gets</h3>
+      <dl class="answers" id="answers"></dl>
+
+      <div class="film-head">
+        <h3>The film</h3>
+        <p><strong id="share"></strong></p>
+      </div>
+      <div class="legend" id="legend" role="group" aria-label="Highlight one kind of byte"></div>
+      <div class="lightbox">
+        <div class="film-wrap" id="film-wrap">
+          <canvas id="film" tabindex="0" role="img" aria-describedby="readout"></canvas>
+          <canvas id="marks" aria-hidden="true"></canvas>
+          <div class="scan" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="readout" id="readout" aria-live="polite">Tap or hover any square. With a keyboard: focus the film and use the arrow keys.</div>
+      <h3>Everything bright, decoded</h3>
+      <ul class="decoded" id="decoded"></ul>
+      <div class="actions">
+        <button type="button" id="copy">Copy link</button>
+        <button type="button" id="save">Save picture</button>
+      </div>
+
+      <details class="anatomy">
+        <summary>Every field, in order (for the curious and the devs)</summary>
+        <div class="table-wrap"><table>
+          <thead><tr><th scope="col">Byte</th><th scope="col">Size</th><th scope="col">What it is</th><th scope="col">First bytes</th></tr></thead>
+          <tbody id="fields"></tbody>
+        </table></div>
+        <button type="button" id="more-fields" hidden>Show the rest</button>
+      </details>
+
+      <section class="proof" id="proof" aria-labelledby="proof-h">
+        <h3 id="proof-h">Don't trust us, check the ID</h3>
+        <p id="proof-line"></p>
+        <div class="ids" id="ids"></div>
+        <div id="tamper" class="tamper">
+          <p>Now mess with it. Change one byte and watch what happens:</p>
+          <div>
+            <button type="button" data-flip="public">Flip a readable byte</button>
+            <button type="button" data-flip="locked">Flip an encrypted byte</button>
+            <button type="button" data-flip="proof">Flip a proof byte</button>
+            <button type="button" data-flip="none">Put it back</button>
+          </div>
+          <p id="tamper-line" role="status"></p>
+        </div>
+        <details>
+          <summary>The hash tree behind that ID</summary>
+          <p class="hint">BLAKE2b-256, each branch with its own label, as written in ZIP 244 (version 5) and ZIP 229 (version 6).</p>
+          <ul class="tree" id="tree"></ul>
+        </details>
+      </section>
+    </div>
+  </section>
+
+  <section class="live" id="live" aria-labelledby="live-h">
+    <h2 id="live-h">Fresh off the chain</h2>
+    <p id="live-line">Loading recent transactions…</p>
+    <div class="mix" id="mix"></div>
+    <div class="tiles" id="tiles"></div>
+    <button type="button" id="refresh">Refresh</button>
+  </section>
+
+  <section class="limits" id="limits" aria-labelledby="limits-h">
+    <h2 id="limits-h">Before you feel invisible</h2>
+    <ul>
+      <li><b>Shielded hides the contents, not the event.</b> Everyone still sees that a transaction happened, when, how big it was and the fee.</li>
+      <li><b>The doors are glass.</b> Coins going into or out of a shielded pool show their amount. Send 12.3456 in and take 12.3455 out ten minutes later, and people can guess.</li>
+      <li><b>Your wallet and your network matter.</b> This page reads chain data only. It says nothing about IP addresses, exchange records or a wallet that leaks.</li>
+      <li><b>Action counts aren't people.</b> Wallets add dummy actions, so two actions does not mean two receivers.</li>
+      <li><b>Keys open the envelope.</b> Whoever holds the right viewing key can read a shielded payment. That is a feature, so don't hand it around.</li>
+      <li><b>This is not a tracing tool.</b> It looks at one transaction at a time and never says who owns an address.</li>
+      <li><b>The source sees your question.</b> When you open a transaction, the data provider learns which ID you asked for.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>Data: <a href="https://zecblock.com/docs">zecblock.com</a>, with <a href="https://ccnodes.net/explorer/zcash/api">ccnodes.net</a> as backup. Byte layouts: <a href="https://zips.z.cash/zip-0225">ZIP 225</a>, <a href="https://zips.z.cash/zip-0229">229</a>, <a href="https://zips.z.cash/zip-0244">244</a>, <a href="https://zips.z.cash/zip-0248">248</a>.</p>
+  <p>Not affiliated with any Zcash organisation. Not financial advice. MIT licence.</p>
+</footer>
+<noscript><p class="status">This page does its reading in your browser, so it needs JavaScript.</p></noscript>
+</body>
+</html>
