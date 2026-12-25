@@ -28,6 +28,7 @@ a { color: var(--lit); }
 .logo b { color: var(--lit); margin-left: .5em; }
 .top nav { display: flex; gap: 16px; font-size: 13px; }
 .top nav a { color: var(--soft); text-decoration: none; }
+.top nav a { display: inline-block; padding: 12px 6px; margin: -12px -6px; }
 .top nav a:hover { color: var(--ink); }
 
 h1 { font-size: clamp(2rem, 6vw, 4rem); line-height: 1.04; letter-spacing: -.035em; margin: 26px 0 14px; }
